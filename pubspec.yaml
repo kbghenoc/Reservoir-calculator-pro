@@ -43,11 +43,11 @@ flutter:
   uses-material-design: true
 
   assets:
-    - icon.jpg
+    - Icon.jpg
 
 # Configuration de l'icône Android et iOS
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "icon.jpg"
+  image_path: "Icon.jpg"
   min_sdk_android: 21
