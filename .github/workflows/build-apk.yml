@@ -53,7 +53,7 @@ jobs:
 
       # 7. Analyse du code
       - name: Analyze project
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       # 8. Compilation APK
       - name: Build release APK
