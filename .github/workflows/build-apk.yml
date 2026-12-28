@@ -1,27 +1,69 @@
+
 name: Build APK
-on: [push]
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
+    steps:
+      # 1. Récupération du projet
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Installation de Java
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - uses: subosito/flutter-action@v2
+      # 3. Installation de Flutter
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.5'
-          channel: 'stable'
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
 
-      - run: flutter pub get
-      - run: flutter create --project-name reservoir_calculator_pro --platforms=android .
-      - run: flutter build apk --release
+      # 4. Vérification de Flutter
+      - name: Flutter doctor
+        run: flutter doctor -v
 
-      - uses: actions/upload-artifact@v4
+      # 5. Génération de la structure Android si nécessaire
+      - name: Generate Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --project-name reservoir_calculator_pro --platforms=android .
+          fi
+
+      # 6. Installation des dépendances
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 7. Analyse du code
+      - name: Analyze project
+        run: flutter analyze
+
+      # 8. Compilation APK
+      - name: Build release APK
+        run: flutter build apk --release
+
+      # 9. Publication de l'APK
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: app-release
+          name: Reservoir-Calculator-Pro-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
