@@ -1,33 +1,55 @@
+
 name: reservoir_calculator_pro
 description: Reservoir Calculator Pro - Precision chirurgicale
 publish_to: 'none'
+
 version: 1.0.0+1
+
 environment:
   sdk: ">=3.3.0 <4.0.0"
+
 dependencies:
   flutter:
     sdk: flutter
+
+  # Interface
   cupertino_icons: ^1.0.8
+
+  # Stockage et gestion des données
   path_provider: ^2.1.5
-  intl: ^0.19.0
-  share_plus: ^10.1.2
-  open_filex: ^4.1.1
-  pdf: ^3.11.1
-  printing: ^5.14.2
-  fl_chart: ^0.69.0
   uuid: ^4.5.1
   crypto: ^3.0.6
-  flutter_launcher_icons: ^0.14.2
+  intl: ^0.19.0
+
+  # Partage et ouverture de fichiers
+  share_plus: ^10.1.2
+  open_filex: ^4.1.1
+
+  # Rapports PDF
+  pdf: ^3.11.1
+  printing: ^5.14.2
+
+  # Graphiques
+  fl_chart: ^0.69.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+
+  flutter_lints: ^5.0.0
+
+  # Génération de l'icône
+  flutter_launcher_icons: ^0.14.2
+
 flutter:
   uses-material-design: true
+
   assets:
     - assets/icon.png
+
+# Configuration de l'icône de l'application
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "icon.png"
+  image_path: "assets/icon.png"
   min_sdk_android: 21
