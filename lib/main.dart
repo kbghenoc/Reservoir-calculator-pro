@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:pdf/pdf.dart';
@@ -363,42 +363,85 @@ class _StudiesPageState extends State<StudiesPage> {
     final well = TextEditingController();
     String units = 'FIELD';
 
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Créer une étude'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(controller: company, decoration: const InputDecoration(labelText: 'Société')),
-                const SizedBox(height: 10),
-                TextField(controller: field, decoration: const InputDecoration(labelText: 'Champ pétrolier')),
-                const SizedBox(height: 10),
-                TextField(controller: reservoir, decoration: const InputDecoration(labelText: 'Réservoir')),
-                const SizedBox(height: 10),
-                TextField(controller: well, decoration: const InputDecoration(labelText: 'Puits (facultatif)')),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  value: units,
-                  decoration: const InputDecoration(labelText: 'Système d’unités'),
-                  items: const [
-                    DropdownMenuItem(value: 'FIELD', child: Text('FIELD — psi, °F, ft')),
-                    DropdownMenuItem(value: 'SI', child: Text('SI — bar, °C, m')),
-                  ],
-                  onChanged: (value) => setDialogState(() => units = value ?? 'FIELD'),
+
+final result = await showDialog<bool>(
+  context: context,
+  builder: (dialogContext) => StatefulBuilder(
+    builder: (context, setDialogState) => AlertDialog(
+      title: const Text('Créer une étude'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: company,
+              decoration: const InputDecoration(
+                labelText: 'Société',
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: field,
+              decoration: const InputDecoration(
+                labelText: 'Champ pétrolier',
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: reservoir,
+              decoration: const InputDecoration(
+                labelText: 'Réservoir',
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: well,
+              decoration: const InputDecoration(
+                labelText: 'Puits (facultatif)',
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            DropdownButtonFormField<String>(
+              initialValue: units,
+              decoration: const InputDecoration(
+                labelText: 'Système d’unités',
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: 'FIELD',
+                  child: Text('FIELD — psi, °F, ft'),
+                ),
+                DropdownMenuItem(
+                  value: 'SI',
+                  child: Text('SI — bar, °C, m'),
                 ),
               ],
+              onChanged: (newValue) {
+                setDialogState(() {
+                  units = newValue ?? 'FIELD';
+                });
+              },
             ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Annuler')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Créer')),
           ],
         ),
       ),
-    );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('Créer'),
+        ),
+      ],
+    ),
+  ),
+);
 
     if (result != true) return;
     if (company.text.trim().isEmpty || field.text.trim().isEmpty || reservoir.text.trim().isEmpty) {
@@ -745,42 +788,119 @@ class _StudyWorkspaceState extends State<StudyWorkspace> with SingleTickerProvid
     }
   }
 
-  Future<void> _addHistory() async {
-    final pressure = TextEditingController(text: study.get('Pr').toStringAsFixed(1));
-    final qo = TextEditingController(text: study.get('q_o').toStringAsFixed(1));
-    final qw = TextEditingController(text: study.get('q_w').toStringAsFixed(1));
-    final gor = TextEditingController(text: study.get('GOR').toStringAsFixed(1));
+  
+Future<void> _addHistory() async {
+  final pressure = TextEditingController(
+    text: study.get('Pr').toStringAsFixed(1),
+  );
+  final qo = TextEditingController(
+    text: study.get('q_o').toStringAsFixed(1),
+  );
+  final qw = TextEditingController(
+    text: study.get('q_w').toStringAsFixed(1),
+  );
+  final gor = TextEditingController(
+    text: study.get('GOR').toStringAsFixed(1),
+  );
 
+  try {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Ajouter un point historique'),
         content: SingleChildScrollView(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: pressure, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Pression (psi)')),
-              const SizedBox(height: 8),
-              TextField(controller: qo, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Débit huile (STB/j)')),
-              const SizedBox(height: 8),
-              TextField(controller: qw, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Débit eau (STB/j)')),
-              const SizedBox(height: 8),
-              TextField(controller: gor, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'GOR (scf/STB)')),
+              TextField(
+                controller: pressure,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Pression (psi)',
+                  prefixIcon: Icon(Icons.speed),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              TextField(
+                controller: qo,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Débit huile (STB/j)',
+                  prefixIcon: Icon(Icons.water_drop),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              TextField(
+                controller: qw,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Débit eau (STB/j)',
+                  prefixIcon: Icon(Icons.opacity),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              TextField(
+                controller: gor,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'GOR (scf/STB)',
+                  prefixIcon: Icon(Icons.analytics_outlined),
+                ),
+              ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Ajouter')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.add),
+            label: const Text('Ajouter'),
+          ),
         ],
       ),
     );
-    if (ok != true) return;
-    double read(TextEditingController c) => double.tryParse(c.text.replaceAll(',', '.')) ?? double.nan;
-    final p = read(pressure), oil = read(qo), water = read(qw), ratio = read(gor);
-    if ([p, oil, water, ratio].any((v) => !v.isFinite || v < 0)) {
+
+    if (ok != true || !mounted) return;
+
+    double read(TextEditingController controller) {
+      return double.tryParse(
+            controller.text.trim().replaceAll(',', '.'),
+          ) ??
+          double.nan;
+    }
+
+    final p = read(pressure);
+    final oil = read(qo);
+    final water = read(qw);
+    final ratio = read(gor);
+
+    if ([p, oil, water, ratio].any(
+      (value) => !value.isFinite || value < 0,
+    )) {
       _toast('Entre des nombres valides et positifs.');
       return;
     }
+
+    if (oil + water <= 0) {
+      _toast('Le débit total huile + eau doit être supérieur à zéro.');
+      return;
+    }
+
     study.history.add({
       'date': DateTime.now().toIso8601String(),
       'pressure': p,
@@ -789,25 +909,77 @@ class _StudyWorkspaceState extends State<StudyWorkspace> with SingleTickerProvid
       'gor': ratio,
       'wc': Pvt.waterCut(oil, water),
     });
-    await _persist();
-  }
 
-  Future<void> _exportCsv() async {
-    final buffer = StringBuffer();
-    buffer.writeln('Parametre;Valeur;Unite');
-    for (final entry in study.values.entries) {
-      buffer.writeln('${entry.key};${entry.value};${_unit(entry.key)}');
-    }
-    buffer.writeln();
-    buffer.writeln('Date;Pression_psi;Debit_huile_STB_j;Debit_eau_STB_j;GOR;Water_Cut');
-    for (final row in study.history) {
-      buffer.writeln('${row['date']};${row['pressure']};${row['qo']};${row['qw']};${row['gor']};${row['wc']}');
-    }
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/Reservoir_${study.field.replaceAll(' ', '_')}.csv');
-    await file.writeAsString(buffer.toString(), flush: true);
-    await Share.shareXFiles([XFile(file.path)], text: 'Données de ${study.field}');
+    await _persist();
+
+    if (!mounted) return;
+    _toast('Point historique enregistré avec succès.');
+  } finally {
+    pressure.dispose();
+    qo.dispose();
+    qw.dispose();
+    gor.dispose();
   }
+}
+
+Future<void> _exportCsv() async {
+  try {
+    final buffer = StringBuffer();
+
+    // Paramètres de l'étude
+    buffer.writeln('Parametre;Valeur;Unite');
+
+    for (final entry in study.values.entries) {
+      buffer.writeln(
+        '${entry.key};${entry.value};${_unit(entry.key)}',
+      );
+    }
+
+    // Historique des mesures
+    buffer.writeln();
+    buffer.writeln(
+      'Date;Pression_psi;Debit_huile_STB_j;'
+      'Debit_eau_STB_j;GOR;Water_Cut',
+    );
+
+    for (final row in study.history) {
+      buffer.writeln(
+        '${row['date']};'
+        '${row['pressure']};'
+        '${row['qo']};'
+        '${row['qw']};'
+        '${row['gor']};'
+        '${row['wc']}',
+      );
+    }
+
+    final dir = await getApplicationDocumentsDirectory();
+
+    final safeField = study.field.replaceAll(
+      RegExp(r'[^\w-]'),
+      '_',
+    );
+
+    final file = File(
+      '${dir.path}/Reservoir_$safeField.csv',
+    );
+
+    // Écriture avec encodage UTF-8
+    await file.writeAsString(
+      '\uFEFF${buffer.toString()}',
+      encoding: utf8,
+      flush: true,
+    );
+
+    await Share.shareXFiles(
+      [XFile(file.path)],
+      text: 'Données de ${study.field}',
+    );
+  } catch (e) {
+    if (!mounted) return;
+    _toast('Erreur lors de l’export CSV : $e');
+  }
+}
 
   Future<void> _exportJson() async {
     final dir = await getApplicationDocumentsDirectory();
@@ -816,81 +988,143 @@ class _StudyWorkspaceState extends State<StudyWorkspace> with SingleTickerProvid
     await Share.shareXFiles([XFile(file.path)], text: 'Sauvegarde de ${study.field}');
   }
 
-  Future<void> _exportPdf() async {
+
+Future<void> _exportPdf() async {
+  try {
     final doc = pw.Document();
     final score = Pvt.qualityScore(study);
+    final warnings = Pvt.warnings(study);
+
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(28),
         build: (context) => [
-          pw.Text('RESERVOIR CALCULATOR PRO', style: pw.TextStyle(fontSize: 19, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 6),
-          pw.Text('Société : ${study.company}'),
-          pw.Text('Champ : ${study.field} | Réservoir : ${study.reservoir} | Puits : ${study.well}'),
-          pw.Text('Date : ${study.createdAt.toLocal()}'),
-          pw.SizedBox(height: 12),
-          pw.Text('Contrôle de cohérence indicatif : $score/100'),
-          pw.SizedBox(height: 14),
-          pw.Text('PARAMÈTRES', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-          pw.Table.fromTextArray(
-            headers: ['Paramètre', 'Valeur interne', 'Unité'],
-            data: study.values.entries.map((e) => [e.key, e.value.toStringAsFixed(4), _unit(e.key)]).toList(),
-            headerDecoration: const pw.BoxDecoration(color: PdfColors.blueGrey100),
-            cellStyle: const pw.TextStyle(fontSize: 8),
-            headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.SizedBox(height: 14),
-          pw.Text('AVERTISSEMENTS', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-          ...Pvt.warnings(study).map((warning) => pw.Bullet(text: warning)),
-          if (Pvt.warnings(study).isEmpty) pw.Text('Aucun avertissement selon les contrôles simples intégrés.'),
-          pw.SizedBox(height: 14),
-          pw.Text('HISTORIQUE', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-          pw.Table.fromTextArray(
-            headers: ['Date', 'P (psi)', 'Qo', 'Qw', 'GOR', 'WC (%)'],
-            data: study.history.map((row) => [
-              row['date'].toString().substring(0, 10),
-              '${row['pressure']}',
-              '${row['qo']}',
-              '${row['qw']}',
-              '${row['gor']}',
-              '${row['wc']}',
-            ]).toList(),
-            cellStyle: const pw.TextStyle(fontSize: 8),
-          ),
-          pw.SizedBox(height: 12),
           pw.Text(
-            'Note : les corrélations empiriques et les contrôles automatiques doivent être validés avec les données PVT du laboratoire et les références techniques applicables.',
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+            'RESERVOIR CALCULATOR PRO',
+            style: pw.TextStyle(
+              fontSize: 19,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          pw.SizedBox(height: 6),
+
+          pw.Text('Société : ${study.company}'),
+          pw.Text(
+            'Champ : ${study.field} | '
+            'Réservoir : ${study.reservoir} | '
+            'Puits : ${study.well}',
+          ),
+          pw.Text('Date : ${study.createdAt.toLocal()}'),
+
+          pw.SizedBox(height: 12),
+
+          pw.Text('Contrôle de cohérence indicatif : $score/100'),
+
+          pw.SizedBox(height: 14),
+
+          pw.Text(
+            'PARAMÈTRES',
+            style: pw.TextStyle(
+              fontSize: 13,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          pw.TableHelper.fromTextArray(
+            headers: ['Paramètre', 'Valeur interne', 'Unité'],
+            data: study.values.entries.map((entry) {
+              return [
+                entry.key,
+                entry.value.toStringAsFixed(4),
+                _unit(entry.key),
+              ];
+            }).toList(),
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.blueGrey100,
+            ),
+            cellStyle: const pw.TextStyle(fontSize: 8),
+            headerStyle: pw.TextStyle(
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          pw.SizedBox(height: 14),
+
+          pw.Text(
+            'AVERTISSEMENTS',
+            style: pw.TextStyle(
+              fontSize: 13,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          ...warnings.map(
+            (warning) => pw.Bullet(text: warning),
+          ),
+
+          if (warnings.isEmpty)
+            pw.Text(
+              'Aucun avertissement selon les contrôles simples intégrés.',
+            ),
+
+          pw.SizedBox(height: 14),
+
+          pw.Text(
+            'HISTORIQUE',
+            style: pw.TextStyle(
+              fontSize: 13,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          pw.TableHelper.fromTextArray(
+            headers: [
+              'Date',
+              'P (psi)',
+              'Qo',
+              'Qw',
+              'GOR',
+              'WC (%)',
+            ],
+            data: study.history.map((row) {
+              return [
+                row['date'].toString().substring(0, 10),
+                '${row['pressure']}',
+                '${row['qo']}',
+                '${row['qw']}',
+                '${row['gor']}',
+                '${row['wc']}',
+              ];
+            }).toList(),
+            cellStyle: const pw.TextStyle(fontSize: 8),
+          ),
+
+          pw.SizedBox(height: 12),
+
+          pw.Text(
+            'Note : les corrélations empiriques et les contrôles '
+            'automatiques doivent être validés avec les données PVT '
+            'du laboratoire et les références techniques applicables.',
+            style: const pw.TextStyle(
+              fontSize: 8,
+              color: PdfColors.grey700,
+            ),
           ),
         ],
       ),
     );
-    await Printing.layoutPdf(onLayout: (_) async => doc.save());
-  }
 
-  Widget _metric(String title, String value, IconData icon, Color color) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            CircleAvatar(backgroundColor: color.withValues(alpha: 0.12), child: Icon(icon, color: color)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(color: Colors.blueGrey, fontSize: 12)),
-                  Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    await Printing.layoutPdf(
+      onLayout: (format) async => doc.save(),
     );
+  } catch (e) {
+    if (!mounted) return;
+    _toast('Erreur lors de la génération du PDF : $e');
   }
+}
 
   Widget _dashboard() {
     final score = Pvt.qualityScore(study);
